@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz cumpleaños, Valentina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6edf8; --ink:#3b1a3f; --soft:#6e4c73; --petal:#c2185b; --petal2:#ff6f91; --leaf:#3f7d4e; --card:#ffffff; --line:#e3cfe8;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#22112a; --ink:#f8e9fb; --soft:#d2b3d8; --petal:#ff4f8b; --petal2:#ff9bb5; --leaf:#7fcf92; --card:#31193b; --line:#4d2c5a;}
+}
+:root[data-theme="dark"]{--bg:#22112a; --ink:#f8e9fb; --soft:#d2b3d8; --petal:#ff4f8b; --petal2:#ff9bb5; --leaf:#7fcf92; --card:#31193b; --line:#4d2c5a;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-size:1.05rem;line-height:1.6}
+body.lock{overflow:hidden}
+main{max-width:640px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+
+/* pantalla de inicio */
+#intro{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:1.5rem;text-align:center;transition:opacity .9s ease .6s,visibility 0s linear 1.5s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro svg{width:min(44vw,170px);height:auto}
+#intro p{margin:0;color:var(--soft)}
+.cta{background:var(--petal);color:#fff;border:0;border-radius:999px;padding:.85rem 1.8rem;font-weight:500;cursor:pointer;transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta:focus-visible,.row button:focus-visible{outline:3px solid var(--petal);outline-offset:3px}
+.cta[disabled]{opacity:.7;cursor:default}
+
+/* página */
+.hero{text-align:center;padding-top:1rem}
+.hero svg{width:min(52vw,220px);height:auto;display:block;margin:0 auto}
+h1{font-size:clamp(2.4rem,10vw,3.8rem);margin-top:.5rem}
+.sub{color:var(--soft);margin:.75rem auto 0;max-width:30ch}
+.days{margin:2.5rem 0;padding:1.4rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:20px;text-align:center}
+.days b{font-family:Gloock,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,6.5vw,2.2rem);color:var(--petal);display:block;line-height:1.2}
+.days span{color:var(--soft);display:block;margin-top:.3rem}
+h2{font-size:1.7rem;margin-bottom:.4rem}
+.hint{color:var(--soft);margin:0 0 1.25rem}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem}
+.row button{background:none;border:0;padding:.25rem;cursor:pointer;border-radius:14px}
+.row button[aria-pressed="true"]{background:var(--card)}
+.row svg{width:100%;height:auto;display:block}
+.reason{min-height:6.5rem;margin-top:1rem;padding:1.1rem 1.25rem;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.progress{color:var(--soft);font-size:.95rem;margin:.6rem 0 0;text-align:right}
+.wish{display:none;margin-top:2.5rem;padding:2rem 1.5rem;text-align:center;background:var(--petal);color:#fff;border-radius:24px}
+.wish.show{display:block;animation:rise .8s ease both}
+.wish h2{font-size:clamp(1.8rem,7vw,2.4rem)}
+.wish p{margin:.8rem 0 1.4rem}
+.wish .cta{background:#fff;color:var(--petal)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.letter{margin-top:3rem}
+.letter p{margin:.9rem 0}
+.sign{font-family:Gloock,Georgia,serif;font-size:1.4rem;color:var(--petal)}
+
+/* tulipán */
+.p{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.open .p.l{transform:rotate(-16deg)} .open .p.r{transform:rotate(16deg)}
+.row .p{transition-duration:.5s}
+@media (prefers-reduced-motion:reduce){.p,#intro,.wish.show{transition:none;animation:none}}
+</style>
+</head>
+<body class="lock">
+
+<div id="intro">
+  <div id="introTulip"></div>
+  <p>Valentina, hay algo para ti.</p>
+  <button class="cta" id="openBtn" type="button">Abrir sorpresa</button>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <section class="hero" id="hero">
+    <div id="big"></div>
+    <h1>Feliz cumpleaños, Valentina</h1>
+    <p class="sub">Hoy el día es tuyo. Hice esta página para ti.</p>
+  </section>
+
+  <div class="days"><b id="n"></b><span id="total"></span></div>
+
+  <section>
+    <h2>Abre cada tulipán</h2>
+    <p class="hint">Cada flor guarda algo que me encanta de ti.</p>
+    <div class="row" id="row"></div>
+    <div class="reason" id="reason" aria-live="polite">Toca un tulipán para empezar.</div>
+    <p class="progress" id="prog">0 de 5</p>
+  </section>
+
+  <section class="wish" id="wish">
+    <h2>Pide un deseo</h2>
+    <p>Abriste todos los tulipanes. Cierra los ojos, piensa en algo bonito y toca el botón.</p>
+    <button class="cta" id="wishBtn" type="button">Pedir mi deseo</button>
+  </section>
+
+  <section class="letter">
+    <h2>Para ti</h2>
+    <p>Gracias por cada día desde aquel 14 de febrero. Contigo lo simple se vuelve especial, y no cambiaría ni uno de esos días.</p>
+    <p>Que este nuevo año te traiga todo lo bonito que mereces. Yo quiero estar ahí para verlo, y para celebrarlo contigo.</p>
+    <p>Te quiero muchísimo.</p>
+    <p class="sign">Elvis</p>
+  </section>
+</main>
+
+<script>
+var reasons = [
+  "Tu sonrisa, que me cambia el día en un segundo.",
+  "Lo bien que me haces reír, incluso cuando estoy cansado.",
+  "Tu forma de cuidar a la gente que quieres.",
+  "Que contigo puedo ser yo mismo, sin esforzarme.",
+  "Que cada plan se siente mejor si es contigo."
+];
+function tulip(open){
+  return '<svg viewBox="0 0 100 170" aria-hidden="true"' + (open ? ' class="open"' : '') + '>'
+   + '<path d="M50 168 C50 130 50 110 50 80" stroke="var(--leaf)" stroke-width="5" fill="none" stroke-linecap="round"/>'
+   + '<path d="M50 150 C28 140 20 118 24 100 C40 110 50 128 50 150Z" fill="var(--leaf)"/>'
+   + '<path d="M50 140 C72 132 80 112 76 96 C60 104 50 120 50 140Z" fill="var(--leaf)" opacity=".85"/>'
+   + '<path class="p l" d="M50 84 C18 78 12 44 26 24 C32 46 42 62 50 84Z" fill="var(--petal2)"/>'
+   + '<path class="p r" d="M50 84 C82 78 88 44 74 24 C68 46 58 62 50 84Z" fill="var(--petal2)"/>'
+   + '<path d="M50 86 C30 66 30 34 50 8 C70 34 70 66 50 86Z" fill="var(--petal)"/>'
+   + '</svg>';
+}
+
+/* pétalos */
+var cv = document.getElementById('fx'), cx = cv.getContext('2d'), petals = [], running = false;
+var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+size(); addEventListener('resize', size);
+function colors(){ var s = getComputedStyle(document.documentElement); return [s.getPropertyValue('--petal').trim(), s.getPropertyValue('--petal2').trim(), '#ffd1dc']; }
+function burst(n, fromTop){
+  if (calm) return;
+  var c = colors();
+  for (var i = 0; i < n; i++) petals.push({
+    x: fromTop ? Math.random() * cv.width : cv.width / 2 + (Math.random() - .5) * 80,
+    y: fromTop ? -20 - Math.random() * 200 : cv.height * .55,
+    vx: fromTop ? (Math.random() - .5) * 1.2 : (Math.random() - .5) * 9,
+    vy: fromTop ? 1 + Math.random() * 2 : -4 - Math.random() * 8,
+    r: 5 + Math.random() * 7, a: Math.random() * 6, va: (Math.random() - .5) * .2,
+    col: c[i % 3]
+  });
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  petals = petals.filter(function(p){ return p.y < cv.height + 30; });
+  petals.forEach(function(p){
+    p.vy += .12; p.vx *= .99; p.x += p.vx + Math.sin(p.a) * .6; p.y += p.vy * .6 + .8; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.col;
+    cx.beginPath(); cx.ellipse(0, 0, p.r * .6, p.r, 0, 0, 6.3); cx.fill(); cx.restore();
+  });
+  if (petals.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+try{
+  var intro = document.getElementById('intro'), big = document.getElementById('big');
+  document.getElementById('introTulip').innerHTML = tulip(false);
+  big.innerHTML = tulip(false);
+  document.getElementById('openBtn').addEventListener('click', function(){
+    this.disabled = true;
+    intro.querySelector('svg').classList.add('open');
+    setTimeout(function(){
+      intro.classList.add('gone'); document.body.classList.remove('lock');
+      big.querySelector('svg').classList.add('open');
+      burst(70, false);
+    }, 900);
+  });
+
+  var row = document.getElementById('row'), box = document.getElementById('reason');
+  var prog = document.getElementById('prog'), wish = document.getElementById('wish'), opened = 0;
+  reasons.forEach(function(t, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Tulipán ' + (i + 1));
+    b.innerHTML = tulip(false);
+    b.addEventListener('click', function(){
+      var first = b.getAttribute('aria-pressed') === 'false';
+      b.querySelector('svg').classList.add('open'); b.setAttribute('aria-pressed', 'true');
+      box.textContent = t;
+      if (first) {
+        opened++; prog.textContent = opened + ' de 5';
+        if (opened === reasons.length) { wish.classList.add('show'); setTimeout(function(){ wish.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'}); }, 300); }
+      }
+    });
+    row.appendChild(b);
+  });
+
+  document.getElementById('wishBtn').addEventListener('click', function(){
+    this.textContent = 'Que se cumpla'; burst(160, true); setTimeout(function(){ burst(100, true); }, 700);
+  });
+
+  /* tiempo juntos */
+  var start = new Date(2024, 1, 14), now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var y = today.getFullYear() - 2024, m = today.getMonth() - 1, d = today.getDate() - 14;
+  if (d < 0) { m--; d += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  function pl(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
+  var parts = [];
+  if (y) parts.push(pl(y, 'año', 'años'));
+  if (m) parts.push(pl(m, 'mes', 'meses'));
+  if (d || !parts.length) parts.push(pl(d, 'día', 'días'));
+  document.getElementById('n').textContent = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' y ' + parts[parts.length - 1] : parts[0];
+  var tot = Math.max(0, Math.round((today - start) / 86400000));
+  document.getElementById('total').textContent = 'juntos, ' + tot.toLocaleString('es') + ' días desde el 14 de febrero de 2024';
+}catch(e){ console.error(e); }
+</script>
+</body>
+</html>
